@@ -32,6 +32,8 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 
 <style>
 .stage{background:#17181a;color:#f3f3f1;padding-block:20px 4px}.stage :focus-visible{outline-color:#fff}
+.up{display:inline-flex;align-items:center;gap:6px;min-height:28px;margin-bottom:8px;color:#b4b7bc;font-size:13px;font-weight:700;text-decoration:none}
+.up:hover{color:#fff}
 .stage-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .brand-row{display:flex;align-items:center;gap:10px}
 .brand-ico{width:26px;height:26px;flex:none;color:#f3f3f1}
@@ -100,6 +102,7 @@ html[lang="en"] .pl span{font-size:clamp(13px,1.8vw,18px);font-weight:800;letter
 }
 </style>
 <header class="stage"><div class="w">
+<a class="up" id="to-index" href="index.html">← Artifacts</a>
 <div class="stage-top"><div class="brand-row"><svg class="brand-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h20"/><rect x="4" y="8" width="2.5" height="8" rx="1" fill="currentColor" stroke="none"/><rect x="7.5" y="5.5" width="2.5" height="13" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5.5" width="2.5" height="13" rx="1" fill="currentColor" stroke="none"/><rect x="17.5" y="8" width="2.5" height="8" rx="1" fill="currentColor" stroke="none"/></svg><h1 id="h-title">免演算法健身房</h1></div><div class="lang-sw" id="lang-sw" role="group" aria-label="Language"><button type="button" data-lang="zh" aria-pressed="true">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div></div>
 <p class="sub" id="h-sub">選一片槓片，選一支影片，播完就停。</p>
 <div class="bar" id="bar" role="group" aria-label="選擇項目"></div></div>
@@ -418,6 +421,7 @@ const I18N={
   badUrl:'看不出影片編號，請貼單支影片的連結。',dupUrl:'這支影片已經在清單裡了。',
   untitled:'未命名影片',added:c=>`已加到「${c}」。`,
   ft:'影片由 YouTube 及各頻道提供。訓練紀錄和自己加的影片只存在這個瀏覽器。',
+  backIdx:'← Artifacts',
   barAria:'選擇項目',segAria:'影片長度',playAria:'播放器'
  },
  en:{
@@ -445,6 +449,7 @@ const I18N={
   badUrl:'Could not find a YouTube video ID. Paste a single video link.',dupUrl:'This video is already in your list.',
   untitled:'Untitled video',added:c=>`Added to ${c}.`,
   ft:'Videos provided by YouTube and each creator. Your log and custom videos stay only in this browser.',
+  backIdx:'← Artifacts',
   barAria:'Choose workout',segAria:'Video length',playAria:'Video player'
  }
 };
@@ -492,6 +497,7 @@ function applyLang(){
  $('lbl-g').textContent=t.lblG;
  setBtn($('add-btn'),IC.plus,t.addBtn);
  $('ft').textContent=t.ft;
+ $('to-index').textContent=t.backIdx;
  document.querySelectorAll('#lang-sw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang==S.lang));
  $('bar').innerHTML='<div class="bar-track"><i></i>'+R.map((r,i)=>(i==4?'<i></i>':'')+`<button class="pl" style="--p:${r[3]};--o:${r[4]};height:${r[5]-8}%" data-g="${i}" aria-label="${esc(cat(i))}, ${esc(r[1])}"><span>${esc(cat(i))}</span></button>`).join('')+'<i></i></div>';
  $('seg').innerHTML='<div class="seg-len">'+t.lens.map((l,i)=>`<button data-l="${i}">${esc(l)}</button>`).join('')+'</div><div class="seg-meta"><span class="seg-cnt" id="cnt"></span><button id="all" role="switch"><span>'+esc(t.allBtn)+'</span><span class="sw" aria-hidden="true"></span></button></div>';

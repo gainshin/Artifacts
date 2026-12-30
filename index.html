@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>Artifacts</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="選擇一個 artifact。">
+<meta name="theme-color" content="#17181a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2317181a'/><rect x='6' y='7' width='20' height='4' rx='1' fill='%23f2b90c'/><rect x='6' y='14' width='20' height='4' rx='1' fill='%23d3202c'/><rect x='6' y='21' width='20' height='4' rx='1' fill='%231b7a3e'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#fff,#0e0f10);
+  --ink:light-dark(#17181a,#f3f3f1);
+  --mute:light-dark(#5c6066,#a5a9af);
+  --line:light-dark(#dcdee1,#2c2f33);
+  --radius:8px;
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Inter",system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;overflow-x:clip}
+h1,p,ul{margin:0;padding:0}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid light-dark(#17181a,#fff);outline-offset:2px}
+.w{max-width:1080px;margin:auto;padding-inline:16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.stage{background:#17181a;color:#f3f3f1;padding-block:20px 22px}
+.stage :focus-visible{outline-color:#fff}
+.stage-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand-row{display:flex;align-items:center;gap:10px}
+.brand-ico{width:26px;height:26px;flex:none;color:#f3f3f1}
+.stage h1{font-size:clamp(21px,4.8vw,36px);font-weight:900;line-height:1.1;letter-spacing:-.015em}
+.stage .sub{color:#b4b7bc;font-size:clamp(14px,3.6vw,16px);margin-top:8px;text-wrap:pretty}
+.lang-sw{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.1);flex:none}
+.lang-sw button{min-height:28px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:700;color:#b4b7bc;transition:background-color .15s ease,color .15s ease}
+.lang-sw button[aria-pressed=true]{background:#f3f3f1;color:#17181a}
+.lang-sw button:hover:not([aria-pressed=true]){color:#fff}
+
+.meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-block:22px 8px;color:var(--mute);font-size:13.5px}
+#list{list-style:none}
+#list li{border-bottom:1px solid var(--line);border-left:4px solid transparent;transition:background-color .15s ease,border-color .2s ease}
+#list a{
+  display:grid;grid-template-columns:52px minmax(0,1fr) 28px;gap:14px;align-items:center;
+  min-height:88px;padding:14px 10px 14px 8px;border-radius:var(--radius);
+  transition:background-color .14s ease;
+}
+#list a:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+#list a:active{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.swatch{width:52px;height:52px;border-radius:6px;background:var(--p);box-shadow:inset 0 0 0 1px #0002}
+.tt{display:block;font-size:17px;font-weight:800;line-height:1.3;letter-spacing:-.01em}
+.ds{display:block;margin-top:4px;color:var(--mute);font-size:14px;line-height:1.4}
+.tag{display:block;margin-top:6px;color:var(--mute);font-size:12.5px;font-weight:700;letter-spacing:.04em}
+.go{width:26px;height:26px;border-radius:999px;display:grid;place-items:center;color:var(--mute);opacity:.72;transition:opacity .15s ease,color .15s ease,background-color .15s ease}
+#list a:hover .go{opacity:1;color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+footer{border-top:1px solid var(--line);margin-top:36px;padding-block:18px 32px;color:var(--mute);font-size:14px}
+@media (max-width:639px){
+  html,body{scrollbar-width:none;-ms-overflow-style:none}
+  html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
+  #list a{grid-template-columns:44px minmax(0,1fr) 24px;gap:12px;min-height:80px}
+  .swatch{width:44px;height:44px}
+}
+</style></head>
+<body>
+<header class="stage"><div class="w">
+<div class="stage-top">
+  <div class="brand-row">
+    <svg class="brand-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="3.2" rx="1" fill="#f2b90c"/><rect x="4" y="10.4" width="16" height="3.2" rx="1" fill="#d3202c"/><rect x="4" y="15.8" width="16" height="3.2" rx="1" fill="#1b7a3e"/></svg>
+    <h1 id="h-title">Artifacts</h1>
+  </div>
+  <div class="lang-sw" id="lang-sw" role="group" aria-label="Language">
+    <button type="button" data-lang="zh" aria-pressed="true">中</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+</div>
+<p class="sub" id="h-sub">選一個 artifact 打開。</p>
+</div></header>
+
+<main class="w">
+<p class="meta"><span id="cnt"></span></p>
+<ul id="list"></ul>
+</main>
+<footer><div class="w" id="ft">之後新增的 artifact 加進這個清單即可。</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+// 新增 artifact：加一筆 {href, color, zh, en}。href 指向同資料夾的 html。
+const A=[
+  {
+    href:'algorithm-free-gym.html',
+    color:'#1b7a3e',
+    zh:{title:'免演算法健身房',desc:'只播自選八個健身頻道。沒有推薦、沒有 Shorts，播完就停。',tag:'播放器'},
+    en:{title:'Algorithm-Free Gym',desc:'Plays only eight chosen fitness channels. No recommendations, no Shorts, and it stops when the video ends.',tag:'Player'}
+  }
+];
+const I18N={
+  zh:{lang:'zh-Hant',docTitle:'Artifacts',title:'Artifacts',sub:'選一個 artifact 打開。',cnt:n=>n===1?'1 個 artifact':`${n} 個 artifact`,ft:'之後新增的 artifact 加進這個清單即可。',open:t=>`打開 ${t}`},
+  en:{lang:'en',docTitle:'Artifacts',title:'Artifacts',sub:'Pick an artifact to open.',cnt:n=>n===1?'1 artifact':`${n} artifacts`,ft:'Add the next artifact to this list.',open:t=>`Open ${t}`}
+};
+let lang='zh';
+try{
+  const saved=localStorage.getItem('artifactsLang');
+  if(I18N[saved])lang=saved;
+  else{
+    const gym=JSON.parse(localStorage.getItem('gym')||'{}');
+    if(I18N[gym.lang])lang=gym.lang;
+  }
+}catch{}
+const T=()=>I18N[lang];
+function draw(){
+  const t=T();
+  document.documentElement.lang=t.lang;
+  document.title=t.docTitle;
+  $('h-title').textContent=t.title;
+  $('h-sub').textContent=t.sub;
+  $('cnt').textContent=t.cnt(A.length);
+  $('ft').textContent=t.ft;
+  document.querySelectorAll('#lang-sw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+  $('list').innerHTML=A.map(a=>{
+    const c=a[lang];
+    return `<li><a href="${esc(a.href)}" aria-label="${esc(t.open(c.title))}"><span class="swatch" style="--p:${esc(a.color)}" aria-hidden="true"></span><span><span class="tt">${esc(c.title)}</span><span class="ds">${esc(c.desc)}</span><span class="tag">${esc(c.tag)}</span></span><span class="go" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></a></li>`;
+  }).join('');
+}
+$('lang-sw').onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b||b.dataset.lang===lang)return;
+  lang=b.dataset.lang;
+  try{localStorage.setItem('artifactsLang',lang)}catch{}
+  draw();
+};
+draw();
+}
+</script>
+</body></html>
