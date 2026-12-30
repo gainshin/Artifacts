@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>免演算法健身房</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="只播自選八個健身頻道的播放器：沒有推薦、沒有 Shorts、播完就停。">
+<meta name="apple-mobile-web-app-title" content="健身房"><meta name="theme-color" content="#17181a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2317181a'/><path d='M2 15h28v2H2z' fill='%23bbb'/><path d='M5 9h4v14H5z' fill='%23f2b90c'/><path d='M10 5h4v22h-4z' fill='%23d3202c'/><path d='M18 5h4v22h-4z' fill='%232b63d9'/><path d='M23 9h4v14h-4z' fill='%231b7a3e'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#fff,#0e0f10);
+  --ink:light-dark(#17181a,#f3f3f1);
+  --mute:light-dark(#5c6066,#a5a9af);
+  --line:light-dark(#dcdee1,#2c2f33);
+  --c:#1b7a3e;
+  --on:#fff;
+  --room-bg:#1b7a3e;
+  --room-on:#fff;
+  --radius:8px;
+}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Inter",system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;overflow-x:clip}
+h1,h2,p,ul{margin:0;padding:0}h2{font-weight:900;line-height:1.15}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid light-dark(#17181a,#fff);outline-offset:2px}
+.w{max-width:1080px;margin:auto;padding-inline:16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+
+<style>
+.stage{background:#17181a;color:#f3f3f1;padding-block:20px 4px}.stage :focus-visible{outline-color:#fff}
+.stage-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand-row{display:flex;align-items:center;gap:10px}
+.brand-ico{width:26px;height:26px;flex:none;color:#f3f3f1}
+.stage h1{font-size:clamp(21px,4.8vw,36px);font-weight:900;line-height:1.1;letter-spacing:-.015em;text-wrap:balance}
+.stage .sub{color:#b4b7bc;font-size:clamp(14px,3.6vw,16px);margin-top:8px;text-wrap:pretty}
+.lang-sw{
+  display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;
+  background:rgba(255,255,255,.1);flex:none;
+}
+.lang-sw button{
+  min-height:28px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:700;
+  color:#b4b7bc;transition:background-color .15s ease,color .15s ease;
+}
+.lang-sw button[aria-pressed=true]{background:#f3f3f1;color:#17181a}
+.lang-sw button:hover:not([aria-pressed=true]){color:#fff}
+.bar{position:relative;margin-top:10px}
+.bar-track{position:relative;display:flex;align-items:center;gap:3px;height:clamp(212px,30vw,286px);padding-block:20px 18px}
+.bar-track::before{content:"";position:absolute;inset:calc(50% - 6px) 0 auto;height:12px;border-radius:3px;background:linear-gradient(#f0f1f3,#9da2a9 45%,#5e636a)}
+.bar-track i{flex:none;width:clamp(24px,11vw,190px)}.bar-track i:first-child,.bar-track i:last-child{width:clamp(6px,3vw,60px)}
+/* 高光漸層收斂到左右邊緣 8%–14%，避開中央文字區確保對比；選中狀態以物理上浮、景深退後與底部微光條呈現，不用外框 */
+.pl{
+  position:relative;flex:1;min-width:44px;padding:6px 0;border-radius:6px;
+  background:linear-gradient(90deg,rgba(0,0,0,.22) 0%,rgba(255,255,255,.22) 10%,rgba(255,255,255,0) 15%,rgba(0,0,0,0) 85%,rgba(0,0,0,.26) 100%) var(--p);
+  color:var(--o);display:grid;place-items:center;
+  transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .22s ease,filter .22s ease,box-shadow .24s ease;
+}
+.pl::after{
+  content:"";position:absolute;left:50%;bottom:-11px;width:18px;height:3px;border-radius:999px;
+  background:#f3f3f1;opacity:0;transform:translateX(-50%) scaleX(.25);
+  transition:transform .24s cubic-bezier(.22,1,.36,1),opacity .2s ease;
+  pointer-events:none;
+}
+.pl span{writing-mode:vertical-rl;font-weight:900;font-size:clamp(16px,2.3vw,23px);letter-spacing:.06em;line-height:1}
+html[lang="en"] .pl span{font-size:clamp(13px,1.8vw,18px);font-weight:800;letter-spacing:.05em}
+.bar-track:has(.pl[aria-pressed=true]) .pl[aria-pressed=false]{
+  opacity:.52;filter:saturate(.75) brightness(.86);transform:scale(.97);
+}
+.bar-track:has(.pl[aria-pressed=true]) .pl[aria-pressed=false]:hover{
+  opacity:.92;filter:saturate(1) brightness(1);transform:translateY(-4px) scale(.99);
+}
+.pl:hover{transform:translateY(-4px);filter:brightness(1.04)}
+.pl[aria-pressed=true]{
+  opacity:1;filter:none;transform:translateY(-10px) scale(1.04);
+  box-shadow:0 16px 28px rgba(0,0,0,.52),0 4px 10px rgba(0,0,0,.32);
+  z-index:2;
+}
+.pl[aria-pressed=true]::after{opacity:1;transform:translateX(-50%) scaleX(1)}
+.pl[aria-pressed=true]:hover{transform:translateY(-12px) scale(1.04)}
+.pl:not(:disabled):active{transform:translateY(-2px) scale(.96)}
+
+/* 手機斷點 (<640px)：隱藏系統滾動條（維持正常垂直捲動）、保留單根橫槓 Hero 特色 */
+@media (max-width:639px){
+  html,body{scrollbar-width:none;-ms-overflow-style:none}
+  html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
+  .bar{margin-top:8px;margin-inline:-14px}
+  .bar-track{height:218px;gap:2px;padding:20px 2px 18px}
+  .bar-track i:first-child,.bar-track i:last-child{display:none}
+  .bar-track i{width:10px}
+  .pl{min-width:0;padding:8px 0;border-radius:5px}
+  .pl span{font-size:16px;letter-spacing:.04em}
+  html[lang="en"] .pl span{font-size:13px;letter-spacing:.04em}
+  .bar-track:has(.pl[aria-pressed=true]) .pl[aria-pressed=false]:hover{opacity:.52;filter:saturate(.75) brightness(.86);transform:scale(.97)}
+  .pl:hover{transform:none;filter:none}
+  .pl[aria-pressed=true]{transform:translateY(-8px) scale(1.03)}
+  .pl[aria-pressed=true]:hover{transform:translateY(-8px) scale(1.03)}
+}
+</style>
+<header class="stage"><div class="w">
+<div class="stage-top"><div class="brand-row"><svg class="brand-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h20"/><rect x="4" y="8" width="2.5" height="8" rx="1" fill="currentColor" stroke="none"/><rect x="7.5" y="5.5" width="2.5" height="13" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5.5" width="2.5" height="13" rx="1" fill="currentColor" stroke="none"/><rect x="17.5" y="8" width="2.5" height="8" rx="1" fill="currentColor" stroke="none"/></svg><h1 id="h-title">免演算法健身房</h1></div><div class="lang-sw" id="lang-sw" role="group" aria-label="Language"><button type="button" data-lang="zh" aria-pressed="true">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div></div>
+<p class="sub" id="h-sub">選一片槓片，選一支影片，播完就停。</p>
+<div class="bar" id="bar" role="group" aria-label="選擇項目"></div></div>
+
+<style>
+#play{scroll-margin-top:0;padding-bottom:18px;transition:padding-bottom .3s cubic-bezier(.22,1,.36,1)}
+#play.idle{padding-bottom:8px}
+.scr{position:relative;aspect-ratio:16/9;max-height:74vh;background:#000;margin-inline:-16px;overflow:hidden}
+@media(min-width:760px){.scr{margin-inline:0;border-radius:var(--radius)}}
+.scr iframe,#yt{position:absolute;inset:0;width:100%;height:100%;border:0}
+.done{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;background:var(--room-bg);color:var(--room-on);padding:16px}
+.done b{font-size:clamp(26px,6vw,44px);font-weight:900;line-height:1.1}
+.play-fold{
+  display:grid;grid-template-rows:1fr;
+  transition:grid-template-rows .32s cubic-bezier(.22,1,.36,1),opacity .24s ease;
+}
+.play-fold-in{overflow:hidden}
+#play.idle .play-fold{grid-template-rows:0fr;opacity:0;pointer-events:none}
+.play-cue{
+  width:100%;min-height:32px;padding:6px 0 2px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  color:#8f949c;font-size:12px;font-weight:500;opacity:0;max-height:0;overflow:hidden;
+  transition:opacity .26s ease,max-height .3s cubic-bezier(.22,1,.36,1);
+}
+.play-cue i{display:block;width:36px;height:4px;border-radius:999px;background:rgba(255,255,255,.28);transition:background-color .15s ease,width .2s ease}
+.play-cue:hover i{background:rgba(255,255,255,.55);width:48px}
+#play.idle .play-cue{opacity:1;max-height:44px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:0 16px;border-radius:var(--radius);font-weight:700;font-size:15px;
+  border:1.5px solid currentColor;white-space:nowrap;
+  transition:transform .15s ease-out,background-color .15s ease,opacity .15s ease;
+}
+.ico{width:15px;height:15px;flex:none}
+.sec-h{display:inline-flex;align-items:center;gap:8px}
+.sec-h .ico{width:20px;height:20px;color:var(--mute)}
+.btn:not(:disabled):active{transform:scale(.96)}
+.btn.f{background:#fff;color:#17181a;border-color:#fff}
+#nt{font-size:19px;font-weight:700;line-height:1.35;margin-top:14px}#nc{color:#b4b7bc;margin-bottom:12px}
+#err:not(:empty){margin-top:12px;font-weight:500}#err a{color:#ffd34d;display:inline-block;padding:10px 0}
+</style>
+<section id="play" class="w" hidden aria-label="播放器">
+<div class="scr"><div id="yt"></div><div class="done" id="done" hidden><b id="done-t">練完了</b><span id="dmsg"></span><div class="row"><button class="btn" id="again">再練一次</button><button class="btn" id="back">回去選影片</button></div></div></div>
+<div class="play-fold"><div class="play-fold-in">
+<p id="nt"></p><p id="nc"></p>
+<div class="row"><button class="btn f" id="pp">播放</button><button class="btn" id="mark">記為完成</button><button class="btn" id="close">關閉</button></div>
+<p id="err" role="status"></p>
+</div></div>
+<button type="button" class="play-cue" id="play-cue"><i aria-hidden="true"></i><span id="cue-t">點此顯示控制</span></button>
+</section></header>
+
+<style>
+.room{
+  background:var(--room-bg);color:var(--room-on);padding-block:18px;
+  border-bottom:1px solid color-mix(in srgb,currentColor 16%,transparent);
+  transition:background-color .25s ease,color .25s ease;
+}
+/* 固定單列雙欄 Grid：無論頻道名稱長短或按鈕是否顯示，橫幅高度都完全固定不跳動 */
+.room .w{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
+  gap:12px;align-items:center;min-height:54px;
+}
+.room h2{
+  font-size:clamp(19px,4.6vw,34px);line-height:1.2;letter-spacing:-.015em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.room p{
+  font-size:clamp(13.5px,3.4vw,15.5px);font-weight:500;margin-top:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.room .btn{padding:0 14px;font-size:14px}
+.room .btn.ghost-hide{visibility:hidden;pointer-events:none}
+
+/* 篩選列：5 段長度整合成單排 Segmented Control（手機絕不折出孤兒按鈕），右側／下排配對筆數與獨立開關 */
+.seg{
+  display:flex;flex-wrap:wrap;gap:12px 16px;padding-block:18px 12px;
+  align-items:center;justify-content:space-between;
+}
+.seg-len{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;
+  padding:3px;border-radius:var(--radius);
+  background:color-mix(in srgb,var(--ink) 7%,transparent);
+  width:100%;
+}
+.seg-len button{
+  min-height:38px;padding:0 4px;border-radius:calc(var(--radius) - 2px);
+  font-size:13.5px;font-weight:500;color:var(--mute);white-space:nowrap;
+  transition:background-color .15s ease,color .15s ease,box-shadow .15s ease,transform .15s ease-out;
+}
+.seg-len button:hover{color:var(--ink)}
+.seg-len button:not(:disabled):active{transform:scale(.97)}
+.seg-len button[aria-pressed=true]{
+  background:var(--ink);color:var(--bg);font-weight:700;
+  box-shadow:0 1px 2px rgba(0,0,0,.18);
+}
+.seg-meta{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  width:100%;
+}
+.seg-cnt{font-size:13.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+button#all{
+  min-height:38px;padding:0 2px;display:inline-flex;align-items:center;gap:8px;
+  font-size:14px;font-weight:500;color:var(--mute);white-space:nowrap;
+  transition:color .15s ease;
+}
+button#all:hover,button#all[aria-checked=true]{color:var(--ink)}
+button#all .sw{
+  position:relative;width:36px;height:20px;border-radius:999px;flex:none;
+  background:var(--line);transition:background-color .18s ease;
+}
+button#all .sw::after{
+  content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;
+  background:var(--bg);box-shadow:0 1px 2px rgba(0,0,0,.25);
+  transition:transform .2s cubic-bezier(.22,1,.36,1);
+}
+button#all[aria-checked=true] .sw{background:var(--ink)}
+button#all[aria-checked=true] .sw::after{transform:translateX(16px)}
+@media (min-width:760px){
+  .seg-len{width:auto;display:inline-grid}
+  .seg-len button{padding:0 14px;font-size:14px}
+  .seg-meta{width:auto;gap:18px}
+}
+
+#list{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));grid-auto-rows:84px;column-gap:28px}
+#list li{
+  display:flex;height:100%;border-bottom:1px solid var(--line);border-left:4px solid transparent;
+  transition:background-color .15s ease,border-color .2s ease;
+}
+#list li.on{
+  border-left-color:var(--c);
+  background:color-mix(in srgb,var(--c) 9%,transparent);
+}
+.v{
+  flex:1;height:100%;display:grid;grid-template-columns:46px minmax(0,1fr) 28px;gap:12px;
+  align-items:center;text-align:start;padding:8px 10px 8px 6px;
+  border-radius:var(--radius);transition:background-color .14s ease;
+}
+.v:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.v:active{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.v.th{grid-template-columns:114px minmax(0,1fr) 28px}
+.v img{width:114px;height:64px;object-fit:cover;border-radius:6px;background:var(--line);display:block}
+.v b{
+  font-size:24px;font-weight:900;line-height:1;
+  font-variant-numeric:tabular-nums;text-align:right;
+}
+.v b small{font-size:12px;font-weight:500;display:block;margin-top:3px;color:var(--mute)}
+.v .vt{min-width:0}
+.v .tt{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+  font-size:15.5px;font-weight:500;line-height:1.38;overflow-wrap:anywhere;
+}
+.v em{
+  display:block;font-style:normal;font-size:13px;line-height:1.3;color:var(--mute);margin-top:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.v .pi{
+  width:26px;height:26px;border-radius:999px;display:grid;place-items:center;
+  color:var(--mute);opacity:.72;transition:opacity .15s ease,color .15s ease,background-color .15s ease;
+}
+.v:hover .pi{opacity:1;color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.on .v .tt{font-weight:800}
+.on .v .pi{opacity:1;background:var(--c);color:#fff}
+.del{padding:0 10px;color:var(--mute);font-size:14px}
+.del:hover{color:#d3202c}
+#none{padding:28px 0;color:var(--mute)}#more{margin-top:18px}
+</style>
+<main>
+<section class="room"><div class="w"><div><h2 id="rn"></h2><p id="rd"></p></div><button class="btn" id="src"></button></div></section>
+<div class="w"><div class="seg" id="seg" role="group" aria-label="影片長度"></div>
+<ul id="list"></ul><p id="none" hidden></p><button class="btn" id="more" hidden>再列 24 支</button></div>
+
+<style>
+.wk{margin-top:52px;border-top:1px solid var(--line);padding-top:28px}.wk h2,.add h2{font-size:22px;letter-spacing:-.015em}
+.wk .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;min-height:44px}
+.wk .hint{color:var(--mute);font-size:14px;margin-top:4px}
+#days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:16px}
+#days div{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;min-height:130px;text-align:center;font-size:15px}
+.wk.empty #days div{min-height:56px}
+#days s{display:block;height:15px;border-radius:3px;background:var(--p);box-shadow:inset 0 0 0 1px #0003}
+#days s.ph{background:transparent;box-shadow:none;border:1.5px dashed var(--line);opacity:.75}
+#days span{border-top:2px solid var(--line);padding-top:6px}#days .t span{border-color:var(--ink);font-weight:900}
+
+.add{margin-block:48px 28px}.add form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin-top:14px;align-items:end}
+.add label{font-size:14px;font-weight:500}.add input,.add select{display:block;width:100%;height:46px;padding:0 12px;border:1.5px solid var(--line);border-radius:var(--radius);background:var(--bg);font-size:16px;margin-top:4px}
+.add .sel-wrap{position:relative;display:block;margin-top:4px}
+.add .sel-wrap select{margin-top:0;appearance:none;-webkit-appearance:none;padding-inline-end:38px}
+.add .sel-wrap .chev{
+  position:absolute;right:12px;top:50%;width:16px;height:16px;pointer-events:none;
+  transform:translateY(-50%);color:var(--mute);
+}
+.add .btn{height:46px;background:var(--ink);color:var(--bg);border-color:var(--ink)}#am{min-height:26px;margin-top:8px}
+footer{border-top:1px solid var(--line);padding-block:18px 32px;color:var(--mute);font-size:14px}
+</style>
+<div class="w">
+<section class="wk" id="wk"><div class="top"><div><h2 class="sec-h"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg><span id="wt"></span></h2><p class="hint" id="wh" hidden>練完一支，這裡會疊上對應顏色的槓片。</p></div><button class="btn" id="undo"></button></div><div id="days"></div></section>
+<section class="add"><h2 class="sec-h"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span id="add-h">加入自己的影片</span></h2><form id="f"><label><span id="lbl-u">YouTube 連結</span><input id="u" inputmode="url" autocomplete="off" required></label><label><span id="lbl-n">名稱（可不填）</span><input id="n" autocomplete="off"></label><label><span id="lbl-g">放在哪個項目</span><span class="sel-wrap"><select id="g"></select><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></label><button class="btn" id="add-btn"></button></form><p id="am" role="status"></p></section>
+</div>
+</main>
+<footer><div class="w" id="ft">影片由 YouTube 及各頻道提供。訓練紀錄和自己加的影片只存在這個瀏覽器。</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+const IC={
+ play:'<svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 4.8v14.4L19 12z"/></svg>',
+ pause:'<svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>',
+ check:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+ close:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+ replay:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+ back:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>',
+ grid:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',
+ undo:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
+ plus:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
+};
+const PLAY_ICON='<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 1.8v8.4L10 6z"/></svg>';
+const setBtn=(el,ico,txt)=>{el.innerHTML=`${ico}<span>${esc(txt)}</span>`};
+// [項目, 頻道, 頻道 ID, 槓片顏色(已確保與白字 >= 4.5:1), 字色, 高度%, 影片：ID|標題|長度, 橫幅淺/深色背景?, 橫幅淺/深色字?]
+const R=[
+['瑜珈','Yoga With Adriene','UCFKE7WVJfvaHW5q283SxchA','#1b7a3e','#fff',66,`oqqcuzv0wJ4|Yoga for Healthy Feet|6:54
+q8N8jkmJP6o|Legs Up The Wall for Better Sleep|7:36
+a-sZbOfau6c|Yoga for People Who Sit All Day|8:56
+R0__e0QTtQw|Nervous System Reset|9:35
+LOmgwJhVDEg|Standing Yoga Stretch: Full Body Reset|10:20
+7ZQr_Um3Wlk|Yoga for Tight Hamstrings & Lower Back|10:34
+g6DdOHaAmSQ|Wake Up: Gentle Morning Yoga|10:34
+3OsBElyha7Y|Sleep Better Tonight: Bedtime Flow|10:58
+sw-UQPz3ggI|Morning Mobility|11:59
+nrqH_qyBMLk|Gentle Yoga for Tight Hips|12:19
+cIwfyZNNYd8|Yoga in Bed|14:46
+rPcBPTrPsgU|Yoga for When You Are Overstimulated|17:00
+Cl3-Ebtefss|Yoga for Anxiety and Overthinking|19:16
+eQeNhnAHXP4|Yoga for Better Posture|25:13
+aA9EI3NKUS4|Find Your Flexibility: Full Body Yoga|25:24
+n1E8aTKJmVg|Yoga for Neck Hump: Upper Spine Posture|27:47`],
+['拳擊','Tony Jeffries','UCT_8YwHmACxpUootXe7yKjA','#d3202c','#fff',78,`RqBYsQbzWsk|Why Training Everything Keeps Your Boxing Stuck|7:02
+uQe19DJakDY|He Learned Boxing From My YouTube Videos!|11:48
+q2d1JudXHks|Best and Worst Things to Do After Boxing Training|13:57
+b_3tepnJYSM|Breaking Down Naoya Inoue's Fighting Style|15:56
+Q-UbDHUBgA0|I Watched Your Boxing Videos: Here's the Truth|20:28`],
+['肌力','Jeff Nippard','UC68TLK0mAEzUyHx5x5k-S1Q','#2b63d9','#fff',89,`MT9ZeE5JJsI|7 Things That Helped My Shoulders Grow|14:06
+qpRGnTTcLpo|7 Amazing Exercises No One Does|16:06
+DzjWEn2BS_k|I Cut The Number Of Sets I Do In Half|20:11
+S6rqpxVGKZ4|The Only 25 Exercises You Ever Need|23:16
+UCUSDXJLTEM|How I Gained (Almost) 1 Inch On My Arms In 30 Days|30:37`],
+['跑步','The Running Channel','UCX7dV4OPDSutwMUauSD5AAA','#f2b90c','#17181a',98,`_sMjcUMWeLo|20 Years Of Running Knowledge In 12 Minutes|11:12
+zHtWNiqN9_U|What It Takes To Train For A 100K Race|11:30
+Olzm3Na_npw|How To Actually Carb Load For A Marathon|13:24
+qZzoeIr-31g|The Science Behind Carb Gels|14:03
+F7AzSJP_Rhk|It's Boring But You Will Run A PB|14:48`],
+['舞蹈','The Fitness Marshall','UCyqR7WkL8i1b6xtSssDmW9w','#ef5a93','#17181a',98,`HbrsF3koVPs|ADÉLA: Nicole Kidman|3:15
+f6wm2g682JM|Meghan Trainor: Me Too|
+iL6ufJLkiUo|Sia: Cheap Thrills|
+BOkBrurM9G4|Fifth Harmony: Worth It|
+7OO3rbH_VoM|Shawn Mendes, Camilla Cabello: Señorita|
+VZOBjI-Vm8w|DJ Snake: Taki Taki|`],
+['皮拉提斯','Move With Nicole','UCEbbyBuyQiHpKiOMj9GFhVw','#f1f1ee','#17181a',89,`136ZLuy40TE|Express At-Home Mat Pilates (Moderate)|13:19
+UyoqRHklKjc|Express Dynamic Pilates (Intermediate)|18:11
+dYcNLMwwlMA|Pilates Core & Abs (Intermediate)|19:00
+DAdjf01N310|Morning Full Body Mat Pilates (Moderate)|19:46
+ta_k5QZLkfk|Upper Body & Core (Moderate/Intermediate)|21:54
+dF2dXejdKHM|Core & Abs For All Levels|23:28
+y2RcYo36boM|Express Pilates (Beginner to Moderate)|24:05
+huSKtEzN0EA|Pilates HIIT, Low Impact & No Repeat|24:57
+sHnf-9zP998|Abs & Booty With Mini Band (Intermediate)|25:54
+wtVyZmHnlxM|Pilates Workout (Beginner to Moderate)|30:19
+cTsZweJPois|Pilates For Beginners|31:46
+oiToJsf_SQ4|Upper Body: Strength & Better Posture (Moderate)|31:50
+N2MRML-Dk2I|Mat Pilates, No Equipment (Intermediate)|32:04
+beoa3-Al870|Mat Pilates With Weights (Intermediate)|35:09
+toFOWvqOjDY|Full Body Mat Pilates (Intermediate/Advanced)|36:32
+NXtxjMjMs0Y|Full Body At-Home Pilates (Intermediate)|48:22`,'light-dark(#f1f1ee,#3a3c38)','light-dark(#17181a,#f3f3f1)'],
+['柔軟度','Tom Merrick','UCU0DZhN-8KFLYO6beSaYljg','#0b757d','#fff',78,`cacwri2wio4|5 Minute Morning Mobility|6:51
+WnUIDCoChP4|Can You Pass These 3 Flexibility Tests?|7:48
+tp8KPPffIJw|Fixing Anterior Pelvic Tilt|9:08
+_dt1-khBoSs|10 Minute Stretch For Stiff Hips|11:18
+jj2AAH6jbHk|12 Minute Hip Mobility|13:55
+R3WDe7byUXo|15 Minute Full Body Mobility|14:53
+L_xrDAtykMI|15 Minute Beginner Stretch|15:00
+d4ZJXhCmORA|15 Minute Runners Flexibility|18:39
+lPKRiU9u_Hc|20 Minute Full Body Flexibility|20:25
+Zy43l8Gd4IM|30 Minute Full Body Flexibility V6|29:07`],
+['徒手','FitnessFAQs','UC1CVzH-XVr3E-kTT6D8hhfg','#ee6f1f','#17181a',66,`hsJAwV_W7k4|Start Doing Pull-Ups Like This|4:53
+rp3D3DgoYrI|The Forgotten Lower Back Exercise|4:10
+ljC-qdlYktM|Straight Bar Dips vs Parallel Bar Dips|6:52
+p9ELyobb8PM|Pull-Up Grips Explained|7:58
+-u8kPNs2cSA|5 Amazing Calisthenics Skills Anyone Can Learn|10:28
+QxXGJezHLMU|How Strong Do You Need to Be for Handstand Push-Ups?|11:31
+TEK0KB9QofA|Calisthenics Leg Day|19:29
+lBi976xIbrE|Brutal Arm Workout|25:17`]];
+const sec=s=>s?s.split(':').reduce((a,b)=>a*60+ +b,0):0;
+const LIB=R.flatMap((r,g)=>r[6].split('\n').map(l=>{const[v,t,d]=l.split('|');return{v,t,g,d:sec(d)}}));
+const I18N={
+ zh:{
+  lang:'zh-Hant',docTitle:'免演算法健身房',title:'免演算法健身房',sub:'選一片槓片，選一支影片，播完就停。',
+  cats:['瑜珈','拳擊','肌力','跑步','舞蹈','皮拉提斯','柔軟度','徒手'],
+  lens:['全部','10分內','20分內','30分內','30分+'],
+  allBtn:'混合全部項目',allTitle:'全部項目',allDesc:'八個頻道的精選，由短到長',
+  feedDesc:'整個頻道，照上架時間由新到舊',picksDesc:c=>`${c}精選，由短到長`,
+  toFeed:'看整個頻道',toPicks:'回到精選',more:'再列 24 支',
+  cnt:n=>`共 ${n} 支影片`,feedCnt:(a,b)=>`顯示 ${a} / ${b} 支`,
+  min:'分鐘',song:'首歌',len:'片長',own:'自己加的',del:'移除',delAria:t=>`移除 ${t}`,
+  empty:'這個長度沒有精選影片。換個長度，或看整個頻道。',
+  loadingFeed:'正在取得頻道清單…',fileFeedErr:'這個頁面要放在 https 網址上才能連到 YouTube。',
+  feedErr:'拿不到這個頻道的清單。請稍後再試，或先看精選。',newest:i=>`第 ${i} 新的影片`,
+  doneTitle:'練完了',today:m=>`今天共 ${m} 分鐘`,again:'再練一次',back:'回去選影片',
+  play:'播放',pause:'暫停',mark:'記為完成',marked:'已記錄',close:'關閉',video:'影片',cue:'點此顯示控制',
+  openYt:'在 YouTube 開啟這支影片',filePlayErr:'這個頁面要放在 https 網址上才能播放。',
+  loadingYt:'播放器載入中…',err153:'YouTube 需要從 https 網址開啟這個頁面才能播放。',
+  err100:'這支影片已下架或設為私人。',errEmbed:'這支影片不允許在別的網站播放。',
+  errNet:'連不上 YouTube 播放器，請檢查網路或擋廣告外掛。',
+  days:['一','二','三','四','五','六','日'],dayAria:(d,n)=>`週${d} ${n} 支`,
+  wkSum:s=>`本週練了 ${s} 分鐘`,wkEmpty:'本週還沒開始',
+  wkHint:'練完一支，這裡會疊上對應顏色的槓片。',undo:'復原上一筆',
+  addH:'加入自己的影片',lblU:'YouTube 連結',lblN:'名稱（可不填）',lblG:'放在哪個項目',addBtn:'加入',
+  badUrl:'看不出影片編號，請貼單支影片的連結。',dupUrl:'這支影片已經在清單裡了。',
+  untitled:'未命名影片',added:c=>`已加到「${c}」。`,
+  ft:'影片由 YouTube 及各頻道提供。訓練紀錄和自己加的影片只存在這個瀏覽器。',
+  barAria:'選擇項目',segAria:'影片長度',playAria:'播放器'
+ },
+ en:{
+  lang:'en',docTitle:'Algorithm-Free Gym',title:'Algorithm-Free Gym',sub:'Pick a plate, pick a video, stop when it ends.',
+  cats:['Yoga','Boxing','Strength','Run','Dance','Pilates','Mobility','Bodyweight'],
+  lens:['All','<10m','<20m','<30m','30m+'],
+  allBtn:'Mix all workouts',allTitle:'All Workouts',allDesc:'Curated from 8 channels, shortest first',
+  feedDesc:'Full channel, newest uploads first',picksDesc:c=>`${c} picks, shortest first`,
+  toFeed:'Full channel',toPicks:'Back to picks',more:'Show 24 more',
+  cnt:n=>n===1?'1 video':`${n} videos`,feedCnt:(a,b)=>`Showing ${a} / ${b}`,
+  min:'min',song:'song',len:'len',own:'Added by you',del:'Remove',delAria:t=>`Remove ${t}`,
+  empty:'No curated videos in this length. Try another filter or view the full channel.',
+  loadingFeed:'Loading channel uploads…',fileFeedErr:'Host this page on https to connect to YouTube.',
+  feedErr:'Could not load this channel right now. Try again later or browse curated picks.',newest:i=>`Upload #${i}`,
+  doneTitle:'Workout Done',today:m=>`Today: ${m} min total`,again:'Replay',back:'Back to list',
+  play:'Play',pause:'Pause',mark:'Mark done',marked:'Logged',close:'Close',video:'Video',cue:'Tap for controls',
+  openYt:'Open on YouTube',filePlayErr:'Host this page on https to play YouTube videos.',
+  loadingYt:'Loading player…',err153:'YouTube requires https to play embedded videos.',
+  err100:'This video is private or has been removed.',errEmbed:'This video does not allow embedded playback.',
+  errNet:'Cannot reach YouTube player. Check your connection or ad blocker.',
+  days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],dayAria:(d,n)=>`${d}: ${n} workouts`,
+  wkSum:s=>`This week: ${s} min`,wkEmpty:'No workouts yet this week',
+  wkHint:'Finish a video and a color-coded plate stacks here.',undo:'Undo last',
+  addH:'Add your own video',lblU:'YouTube URL',lblN:'Title (optional)',lblG:'Category',addBtn:'Add',
+  badUrl:'Could not find a YouTube video ID. Paste a single video link.',dupUrl:'This video is already in your list.',
+  untitled:'Untitled video',added:c=>`Added to ${c}.`,
+  ft:'Videos provided by YouTube and each creator. Your log and custom videos stay only in this browser.',
+  barAria:'Choose workout',segAria:'Video length',playAria:'Video player'
+ }
+};
+let S={g:0,len:0,mine:[],log:[],dur:{},lang:'zh'};
+try{S={...S,...JSON.parse(localStorage.getItem('gym')||'{}')}}catch{}
+if(!I18N[S.lang])S.lang='zh';
+const T=()=>I18N[S.lang];
+const cat=i=>T().cats[i];
+const save=()=>{try{localStorage.setItem('gym',JSON.stringify(S))}catch{}};
+const L=[()=>1,m=>m<11,m=>m<21,m=>m<31,m=>m>=31];
+let all=false,feed=null,shown=24,cur=null,yt=null,ready=false,playing=false,ended=false,pend=false,idleT=null;
+const feeds={},names={};
+const wakePlay=()=>{
+ clearTimeout(idleT);
+ $('play').classList.remove('idle');
+ if(playing&&!ended&&!$('play').hidden){
+  idleT=setTimeout(()=>{
+   if(playing&&!ended&&!$('play').querySelector(':focus-visible'))$('play').classList.add('idle');
+  },4000);
+ }
+};
+['pointermove','pointerdown','touchstart','focusin','keydown'].forEach(ev=>$('play').addEventListener(ev,wakePlay,{passive:true}));
+$('play-cue').onclick=wakePlay;
+
+function applyLang(){
+ const t=T();
+ document.documentElement.lang=t.lang;
+ document.title=t.docTitle;
+ $('h-title').textContent=t.title;
+ $('h-sub').textContent=t.sub;
+ $('bar').setAttribute('aria-label',t.barAria);
+ $('seg').setAttribute('aria-label',t.segAria);
+ $('play').setAttribute('aria-label',t.playAria);
+ $('done-t').textContent=t.doneTitle;
+ setBtn($('again'),IC.replay,t.again);
+ setBtn($('back'),IC.back,t.back);
+ setBtn($('close'),IC.close,t.close);
+ $('cue-t').textContent=t.cue;
+ $('more').textContent=t.more;
+ $('wh').textContent=t.wkHint;
+ setBtn($('undo'),IC.undo,t.undo);
+ $('add-h').textContent=t.addH;
+ $('lbl-u').textContent=t.lblU;
+ $('lbl-n').textContent=t.lblN;
+ $('lbl-g').textContent=t.lblG;
+ setBtn($('add-btn'),IC.plus,t.addBtn);
+ $('ft').textContent=t.ft;
+ document.querySelectorAll('#lang-sw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang==S.lang));
+ $('bar').innerHTML='<div class="bar-track"><i></i>'+R.map((r,i)=>(i==4?'<i></i>':'')+`<button class="pl" style="--p:${r[3]};--o:${r[4]};height:${r[5]-8}%" data-g="${i}" aria-label="${esc(cat(i))}, ${esc(r[1])}"><span>${esc(cat(i))}</span></button>`).join('')+'<i></i></div>';
+ $('seg').innerHTML='<div class="seg-len">'+t.lens.map((l,i)=>`<button data-l="${i}">${esc(l)}</button>`).join('')+'</div><div class="seg-meta"><span class="seg-cnt" id="cnt"></span><button id="all" role="switch"><span>'+esc(t.allBtn)+'</span><span class="sw" aria-hidden="true"></span></button></div>';
+ const prevG=$('g').value!==''?+$('g').value:S.g;
+ $('g').innerHTML=R.map((r,i)=>`<option value="${i}">${esc(cat(i))}</option>`).join('');
+ $('g').value=prevG;
+ if(cur){setBtn($('mark'),IC.check,$('mark').disabled?t.marked:t.mark);info();}
+ draw();week();
+}
+$('lang-sw').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.lang==S.lang)return;S.lang=b.dataset.lang;save();applyLang()};
+
+function draw(){
+ const r=R[S.g],t=T(),root=document.documentElement.style;
+ root.setProperty('--c',all?'#17181a':(r[7]?`light-dark(#6d7068,#a8aba2)`:r[3]));
+ root.setProperty('--on',all?'#fff':r[4]);
+ root.setProperty('--room-bg',all?'#17181a':(r[7]||r[3]));
+ root.setProperty('--room-on',all?'#fff':(r[8]||r[4]));
+ document.querySelectorAll('.pl').forEach((b,i)=>b.setAttribute('aria-pressed',!all&&i==S.g));
+ document.querySelectorAll('#seg .seg-len button').forEach((b,i)=>b.setAttribute('aria-pressed',!feed&&i==S.len));
+ $('all').setAttribute('aria-checked',all);
+ $('rn').textContent=all?t.allTitle:r[1];
+ $('rd').textContent=all?t.allDesc:feed?t.feedDesc:t.picksDesc(cat(S.g));
+ $('src').classList.toggle('ghost-hide',all);$('src').tabIndex=all?-1:0;$('src').setAttribute('aria-hidden',all);
+ setBtn($('src'),feed?IC.back:IC.grid,feed?t.toPicks:t.toFeed);
+ $('more').hidden=true;$('none').hidden=true;
+ if(feed){
+  if(!Array.isArray(feed)){$('list').innerHTML='';$('cnt').textContent='';$('none').hidden=false;$('none').textContent=feed;return}
+  $('cnt').textContent=t.feedCnt(Math.min(shown,feed.length),feed.length);
+  $('list').innerHTML=feed.slice(0,shown).map((v,i)=>{const tn=names[v]||t.newest(i+1);return`<li class="${cur?.v==v?'on':''}"><button class="v th" data-v="${esc(v)}" title="${esc(tn)}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${esc(v)}/mqdefault.jpg"><span class="vt"><span class="tt">${esc(tn)}</span></span><span class="pi">${PLAY_ICON}</span></button></li>`}).join('');
+  $('more').hidden=feed.length<=shown;title();return}
+ const a=[...LIB,...S.mine].filter(x=>all||x.g==S.g).map(x=>({...x,d:x.d||S.dur[x.v]||0})).filter(x=>!S.len||(x.d?L[S.len](x.d/60):x.g==4&&S.len<4)).sort((a,b)=>a.d-b.d);
+ $('cnt').textContent=t.cnt(a.length);
+ $('list').innerHTML=a.map(x=>`<li class="${cur?.v==x.v?'on':''}"><button class="v" data-v="${esc(x.v)}" title="${esc(x.t)}"><b>${x.d?Math.max(1,Math.round(x.d/60))+`<small>${t.min}</small>`:x.g==4?`1<small>${t.song}</small>`:`–<small>${t.len}</small>`}</b><span class="vt"><span class="tt">${esc(x.t)}</span>${all?`<em>${esc(cat(x.g))} · ${esc(R[x.g][1])}</em>`:x.own?`<em>${t.own}</em>`:''}</span><span class="pi">${PLAY_ICON}</span></button>${x.own?`<button class="del" data-x="${esc(x.v)}" aria-label="${esc(t.delAria(x.t))}">${t.del}</button>`:''}</li>`).join('');
+ $('none').hidden=!!a.length;$('none').textContent=t.empty;
+}
+$('bar').onclick=e=>{const b=e.target.closest('.pl');if(!b)return;S.g=+b.dataset.g;$('g').value=S.g;all=false;feed=null;save();draw()};
+$('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='all')all=!all;else S.len=+b.dataset.l;feed=null;save();draw()};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.x){S.mine=S.mine.filter(x=>x.v!=b.dataset.x);save();draw();return}
+ const v=b.dataset.v,x=[...LIB,...S.mine].find(x=>x.v==v);start({v,t:x?.t||names[v]||'',g:x?x.g:S.g})};
+
+$('src').onclick=()=>{if(feed){feed=null;draw();return}
+ const g=S.g;shown=24;if(feeds[g]){feed=feeds[g];draw();return}
+ feed=T().loadingFeed;draw();
+ const fail=()=>{if(S.g==g&&feed&&!Array.isArray(feed)){feed=location.protocol=='file:'?T().fileFeedErr:T().feedErr;draw()}};
+ const probe=p=>{if(!window.YT?.Player)return fail();
+  const box=document.createElement('div'),d=document.createElement('div');box.style.cssText='position:fixed;left:-999px;top:0;width:200px;height:200px;visibility:hidden';box.append(d);document.body.append(box);
+  let n=0,y;const end=ids=>{clearInterval(t);try{y.destroy()}catch{}box.remove();if(ids){feeds[g]=ids;if(S.g==g&&feed&&!all){feed=ids;draw()}}else p=='UULF'?probe('UU'):fail()};
+  const t=setInterval(()=>{let l;try{l=y.getPlaylist?.()}catch{}if(l?.length)end([...l]);else if(++n>24)end()},250);
+  y=new YT.Player(d,{width:200,height:200,playerVars:{listType:'playlist',list:p+R[g][2].slice(2),origin:location.origin},events:{onError(){}}})};
+ probe('UULF')};
+$('more').onclick=()=>{shown+=24;draw()};
+const asked=new Set;
+function title(){for(const v of feed.slice(0,shown))if(!names[v]&&!asked.has(v)){asked.add(v);
+ fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+v)).then(r=>r.json()).then(j=>{if(!j.title)return;names[v]=j.title;const b=document.querySelector(`.th[data-v="${CSS.escape(v)}"]`);if(b){b.title=j.title;const tt=b.querySelector('.tt');if(tt)tt.textContent=j.title}}).catch(()=>{})}}
+
+const say=(t,v)=>{$('err').textContent=t;if(v){const a=document.createElement('a');a.href='https://www.youtube.com/watch?v='+v;a.target='_blank';a.rel='noopener';a.textContent=T().openYt;$('err').append(' ',a)}};
+const info=()=>{$('nt').textContent=cur.t||T().video;$('nc').textContent=cat(cur.g)+' · '+R[cur.g][1];setBtn($('pp'),playing?IC.pause:IC.play,playing?T().pause:T().play)};
+function start(x){cur=x;ended=playing=false;$('play').hidden=false;$('done').hidden=true;$('mark').disabled=false;setBtn($('mark'),IC.check,T().mark);say('');info();wakePlay();
+ document.querySelectorAll('#list li').forEach(l=>l.classList.toggle('on',l.firstChild.dataset.v==x.v));
+ if(ready)yt.loadVideoById(x.v);else{pend=true;say(location.protocol=='file:'?T().filePlayErr:T().loadingYt,location.protocol=='file:'?x.v:'')}
+ $('play').scrollIntoView({behavior:'smooth',block:'start'})}
+const len=()=>{try{return yt.getDuration()||0}catch{return 0}};
+const key=(d=new Date)=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+function log(){if($('mark').disabled)return;$('mark').disabled=true;setBtn($('mark'),IC.check,T().marked);const x=[...LIB,...S.mine].find(x=>x.v==cur.v);
+ S.log.push({v:cur.v,g:cur.g,k:key(),m:Math.max(1,Math.round((len()||x?.d||60)/60))});save();week()}
+function finish(){ended=true;playing=false;wakePlay();log();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});yt.stopVideo();
+ $('dmsg').textContent=T().today(S.log.filter(l=>l.k==key()).reduce((a,l)=>a+l.m,0));$('done').hidden=false;info()}
+window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player('yt',{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:{playsinline:1,rel:0,iv_load_policy:3,origin:location.origin},events:{
+ onReady(){ready=true;if(pend){pend=false;say('');yt.loadVideoById(cur.v)}},
+ onStateChange(e){if(!cur||ended)return;
+  if(e.data==1){playing=true;say('');const d=len();if(d)S.dur[cur.v]=Math.round(d);try{const t=yt.getVideoData().title;if(t){names[cur.v]=t;cur.t=cur.t||t;const m=S.mine.find(x=>x.v==cur.v&&!x.named);if(m){m.t=t;m.named=1;cur.t=t;draw()}}}catch{}save();wakePlay()}
+  else if(e.data==2){playing=false;wakePlay()}else if(e.data==0)return finish();info()},
+ onError(e){playing=false;wakePlay();info();say(e.data==153?T().err153:e.data==100?T().err100:T().errEmbed,cur?.v)}}})};
+$('pp').onclick=()=>{if(!ready)return;if(ended)return $('again').click();playing?yt.pauseVideo():yt.playVideo()};
+$('again').onclick=()=>start(cur);
+const shut=()=>{clearTimeout(idleT);$('play').classList.remove('idle');pend=false;ended=true;playing=false;if(ready)yt.stopVideo();$('play').hidden=true;cur=null;draw()};
+$('close').onclick=shut;$('back').onclick=()=>{shut();scrollTo({top:0,behavior:'smooth'})};
+$('mark').onclick=log;
+
+function week(){const t=T(),n=new Date,m=new Date(n.getFullYear(),n.getMonth(),n.getDate()-(n.getDay()+6)%7);let sum=0;
+ const rows=t.days.map((c,i)=>{const k=key(new Date(m.getFullYear(),m.getMonth(),m.getDate()+i)),a=S.log.filter(l=>l.k==k);sum+=a.reduce((x,l)=>x+l.m,0);return{c,k,a}});
+ const isEmpty=!sum;
+ $('wk').classList.toggle('empty',isEmpty);
+ $('wh').hidden=!isEmpty;
+ $('days').innerHTML=rows.map(({c,k,a})=>`<div class="${k==key()?'t':''}" role="img" aria-label="${esc(t.dayAria(c,a.length))}">${a.length?a.slice(-7).map(l=>`<s style="--p:${R[l.g][3]}"></s>`).join(''):(isEmpty?'<s class="ph" aria-hidden="true"></s>':'')}<span>${c}</span></div>`).join('');
+ $('wt').textContent=sum?t.wkSum(sum):t.wkEmpty;$('undo').hidden=!S.log.length}
+$('undo').onclick=()=>{S.log.pop();save();week()};
+
+$('f').onsubmit=e=>{e.preventDefault();const t=T(),v=$('u').value.trim().match(/(?:v=|youtu\.be\/|embed\/|live\/|shorts\/|^)([\w-]{11})(?![\w-])/)?.[1];
+ if(!v)return $('am').textContent=t.badUrl;
+ if([...LIB,...S.mine].some(x=>x.v==v))return $('am').textContent=t.dupUrl;
+ const n=$('n').value.trim(),g=+$('g').value;S.mine.push({v,t:n||t.untitled,g,d:0,own:1,named:n?1:0});S.g=g;S.len=0;all=false;feed=null;save();draw();$('u').value=$('n').value='';$('am').textContent=t.added(cat(g))};
+applyLang();
+const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{if(location.protocol!='file:'&&cur)say(T().errNet,cur.v)};document.head.append(s);
+}
+</script></body></html>
