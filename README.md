@@ -41,6 +41,10 @@ python3 -m http.server 8765
 
 把 HTML 檔案放進這個資料夾，再到 `index.html` 的 `A` 陣列加一筆，中文和英文說明都要寫。
 
+## 授權
+
+程式碼採用 [MIT](LICENSE)，文件（`.md` 檔案）採用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hant)。YouTube 影片、頻道名稱、字型和開源 skills 屬於各自的作者，不在此授權範圍內。
+
 ---
 
 <a id="english"></a>
@@ -87,3 +91,7 @@ Then open <http://localhost:8765/>. If you double-click the HTML file instead, Y
 ## Add a tool
 
 Put the HTML file in this folder, then add an entry to the `A` array in `index.html`, with both Chinese and English text.
+
+## License
+
+Code is under [MIT](LICENSE). Documents (`.md` files) are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). YouTube videos, channel names, fonts and open-source skills belong to their own authors and are not covered.

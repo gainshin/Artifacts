@@ -14,15 +14,36 @@ The example is Algorithm-Free Gym. It plays only the YouTube channels you choose
 | File | What it is for |
 |---|---|
 | `algorithm-free-gym.html` | The finished player, and your starting point |
-| `workbench.html` | The self-check tool. It puts the player in nine situations and points out problems |
+| `workbench.html` | The self-check tool. It puts the player in nine situations and points out problems. [Download it from my artifact](https://claude.ai/artifact/SxtXg4azyPPyMcehb3Ff58) and save it under this name |
 | `Design.md` | The design rules: colors, text sizes, spacing and what to avoid (in Chinese; AI can read it) |
-| `original.html` | The first version, for comparison |
+
+## Before you start using this
+
+### Risks
+
+- **AI makes mistakes.** It may invent video IDs, break features, or call something done without testing it. Back up before each change, and try the result yourself.
+- **A skill is a set of instructions for AI.** An outside skill may ask the AI to run programs or change files, and its contents can change. Read it first, and skip it if you have doubts.
+- **Keep sensitive data out.** Don't paste passwords, keys or personal data to AI, or put them in this folder. While the local server runs, others on your network may be able to see the folder. Anything you push to a public GitHub repository is visible to everyone.
+- **Playing a video connects to YouTube.** YouTube may collect viewing data, and a video may be removed or blocked from embedding.
+- **Exercise can cause injury.** The videos are general content, not made for you, and don't replace medical advice. Stop if you feel unwell.
+
+These files are provided as is, with no promise that they are free of errors. Use your own judgment.
+
+### Where the content comes from
+
+- **Open-source skills**: the skills listed near the end belong to their own authors. Follow each one's license.
+- **Third-party content**: YouTube videos, channel names and the player belong to the channels and YouTube. Fonts come from Google Fonts.
+- **Made by the author**: everything else, including the player interface, the self-check tool, `Design.md` and this guide, was made by [gainshin](https://github.com/gainshin).
+
+### License
+
+Code made by the author (HTML, CSS, JavaScript) is under [MIT](LICENSE). Documents (`.md` files) are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Both allow changes and commercial use, as long as you keep the author and license information. Open-source skills and third-party content are not covered.
 
 ## Part 1: steps for people
 
 ### 1. Open the tool
 
-1. Put the four files in one folder.
+1. Put the three files in one folder.
 2. Open a terminal in that folder and run:
 
    ```sh
